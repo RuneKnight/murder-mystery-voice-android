@@ -8,12 +8,12 @@
 
 ## 1. 바로 설치해서 테스트하기 (Prebuilt APK)
 
-레포지토리의 [`apk/`](apk/) 폴더 또는 [GitHub Releases](https://github.com/RuneKnight/murder-mystery-voice-android/releases)에서 기기에 맞는 APK를 다운로드해 설치하세요.
+레포지토리의 [`apk/`](apk/) 폴더에서 기기에 맞는 APK를 바로 다운로드해 설치하세요.
 
-| 대상 기기 | 파일 | 크기 |
+| 대상 기기 | 파일 (클릭 시 바로 다운로드) | 크기 |
 | :--- | :--- | :--- |
-| **안드로이드 실기기 (권장 · 갤럭시·픽셀 등 대부분)** | [`apk/murder-mystery-voice-arm64-v8a-debug.apk`](apk/murder-mystery-voice-arm64-v8a-debug.apk) | ~19 MB |
-| **PC Android 에뮬레이터 (`x86_64`)** | [`apk/murder-mystery-voice-x86_64-debug.apk`](apk/murder-mystery-voice-x86_64-debug.apk) | ~20 MB |
+| **안드로이드 실기기 (권장 · 갤럭시·픽셀 등 대부분)** | [murder-mystery-voice-arm64-v8a-debug.apk](https://github.com/RuneKnight/murder-mystery-voice-android/raw/main/apk/murder-mystery-voice-arm64-v8a-debug.apk) | ~19 MB |
+| **PC Android 에뮬레이터 (`x86_64`)** | [murder-mystery-voice-x86_64-debug.apk](https://github.com/RuneKnight/murder-mystery-voice-android/raw/main/apk/murder-mystery-voice-x86_64-debug.apk) | ~20 MB |
 
 ### 실기기 설치 방법
 1. 스마트폰 브라우저에서 `apk/murder-mystery-voice-arm64-v8a-debug.apk`를 다운로드하거나 PC에서 USB 연결 후 설치합니다:
