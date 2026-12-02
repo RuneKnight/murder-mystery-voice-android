@@ -1,0 +1,20 @@
+{
+  "name": "murder-mystery-maker-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capacitor Android app with on-device Sherpa-ONNX Korean TTS for Murder Mystery Maker",
+  "scripts": {
+    "fetch-aar": "bash scripts/fetch-sherpa-aar.sh",
+    "cap:sync": "cap sync android",
+    "android:debug": "bash scripts/fetch-sherpa-aar.sh && cap sync android && cd android && ./gradlew assembleDebug",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/core": "^7.4.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.0",
+    "typescript": "^5.8.0"
+  }
+}

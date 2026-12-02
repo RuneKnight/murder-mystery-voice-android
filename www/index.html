@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>머더미스테리 작업실 · Android 온디바이스 음성</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="header">
+        <p class="eyebrow">Android On-Device Voice · Sherpa-ONNX</p>
+        <h1 class="title">머더미스테리 작업실</h1>
+        <p class="subtitle">
+          안드로이드 기기 내부 ONNX 모델로 시나리오와 AI 플레이어 음성을 오프라인에서 즉시 변환합니다.
+        </p>
+      </header>
+
+      <div id="notice" class="notice" role="status"></div>
+
+      <!-- Section 1: Connect to Murder Mystery Maker Server -->
+      <section class="card">
+        <h2 class="card-title">1. 머더미스테리 작업실 서버 연결</h2>
+        <p class="card-desc">
+          같은 Wi-Fi의 PC/미니 PC(<code>http://192.168.x.x:3000</code>) 또는 배포된 웹 주소를
+          입력하면, 앱 내부 WebView에 온디바이스 음성 엔진이 자동 연결됩니다.
+        </p>
+        <label class="field-label" for="server-url">서버 주소 (URL)</label>
+        <div class="row" style="margin-bottom: 10px">
+          <input
+            id="server-url"
+            class="input"
+            type="url"
+            placeholder="http://192.168.0.10:3000"
+            style="flex: 1"
+          />
+        </div>
+        <div class="row">
+          <button id="btn-open-app" class="btn btn-primary" type="button">
+            작업실 열기
+          </button>
+          <button id="btn-open-join" class="btn btn-secondary" type="button">
+            플레이어 방 입장 (/join)
+          </button>
+          <button id="btn-save-url" class="btn btn-secondary" type="button">
+            주소 저장
+          </button>
+        </div>
+      </section>
+
+      <!-- Section 2: On-Device Korean ONNX Model Manager -->
+      <section class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 8px">
+          <div>
+            <h2 class="card-title" style="margin-bottom: 2px">
+              2. 온디바이스 한국어 음성 모델 (Sherpa-ONNX)
+            </h2>
+            <p class="meta" id="engine-summary" style="margin: 0">
+              네이티브 음성 엔진 상태를 확인하는 중...
+            </p>
+          </div>
+          <button id="btn-refresh-status" class="btn btn-secondary" type="button">
+            새로고침
+          </button>
+        </div>
+        <div id="model-list"></div>
+      </section>
+
+      <!-- Section 3: Standalone Offline On-Device Speech Test -->
+      <section class="card">
+        <h2 class="card-title">3. 오프라인 온디바이스 음성 변환 체험</h2>
+        <p class="card-desc">
+          서버 연결 없이도 기기 내부 모델로 시나리오 낭독과 10명의 캐릭터 음성을 바로 들어볼 수 있습니다.
+        </p>
+
+        <div class="grid-2" style="margin-bottom: 10px">
+          <div>
+            <label class="field-label" for="speaker-select">캐릭터 화자 (Supertonic 10인)</label>
+            <select id="speaker-select" class="select"></select>
+          </div>
+          <div>
+            <label class="field-label" for="mood-select">감정 · 연기 톤</label>
+            <select id="mood-select" class="select">
+              <option value="엄숙함">엄숙함 (도입부/엔딩 내레이션)</option>
+              <option value="긴장">긴장 (의심/추궁)</option>
+              <option value="은밀함">은밀함 (1:1 비밀 밀담)</option>
+              <option value="분노">분노/억울함 (반박)</option>
+              <option value="차분함">차분함 (냉철한 추리)</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="field-label" for="sample-text">낭독할 대사 / 시나리오 문장</label>
+        <textarea id="sample-text" class="textarea">폭풍이 몰아치는 밤, 등대 저택 서재의 문이 열렸습니다. 거실 시계는 22시를 가리키고 있었지만, 진짜 범행은 이미 그 전에 끝났습니다.</textarea>
+
+        <div class="row" style="margin-top: 10px">
+          <button id="btn-speak" class="btn btn-primary" type="button">
+            온디바이스 음성 생성 · 재생
+          </button>
+          <button id="btn-stop" class="btn btn-secondary" type="button">
+            정지
+          </button>
+          <span id="speak-meta" class="meta"></span>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
