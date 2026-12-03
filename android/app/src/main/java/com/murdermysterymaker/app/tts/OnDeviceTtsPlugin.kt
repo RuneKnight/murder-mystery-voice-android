@@ -72,6 +72,8 @@ class OnDeviceTtsPlugin : Plugin() {
                 put("activeModelId", activeId)
                 put("activeModelInstalled", activeInstalled)
                 put("systemTtsReady", manager.isSystemTtsReady())
+                put("ambientPreset", manager.getAmbientPreset())
+                put("ambientVolume", manager.getAmbientVolume().toDouble())
                 put("models", modelsArray)
                 put("speakers", speakersArray)
             },
@@ -141,6 +143,9 @@ class OnDeviceTtsPlugin : Plugin() {
         val speakerId = call.getInt("speakerId") ?: 0
         val speed = (call.getDouble("speed") ?: 1.0).toFloat()
         val mood = call.getString("mood") ?: ""
+        val quality = call.getString("quality") ?: "balanced"
+        val dspEnabled = call.getBoolean("dspEnabled") ?: true
+        val sfxBefore = call.getString("sfxBefore") ?: ""
 
         pluginScope.launch {
             try {
@@ -156,6 +161,9 @@ class OnDeviceTtsPlugin : Plugin() {
                     speakerId = speakerId,
                     speed = speed,
                     mood = mood,
+                    quality = quality,
+                    dspEnabled = dspEnabled,
+                    sfxBefore = sfxBefore,
                     onPlaybackFinished = {
                         notifyListeners(
                             "playbackState",
@@ -171,6 +179,9 @@ class OnDeviceTtsPlugin : Plugin() {
                         put("sampleRate", result.sampleRate)
                         put("durationMs", result.durationMs)
                         put("latencyMs", result.latencyMs)
+                        put("quality", result.quality)
+                        put("dspProfile", result.dspProfile)
+                        put("segmentCount", result.segmentCount)
                     },
                 )
             } catch (exc: Throwable) {
@@ -180,6 +191,39 @@ class OnDeviceTtsPlugin : Plugin() {
                 )
                 call.reject(exc.message ?: "온디바이스 음성 변환에 실패했습니다.")
             }
+        }
+    }
+
+    @PluginMethod
+    fun setAmbient(call: PluginCall) {
+        val preset = call.getString("preset") ?: "off"
+        val volume = call.getDouble("volume")?.toFloat()
+        try {
+            manager.setAmbient(preset, volume)
+            call.resolve(
+                JSObject().apply {
+                    put("preset", manager.getAmbientPreset())
+                    put("volume", manager.getAmbientVolume().toDouble())
+                },
+            )
+        } catch (exc: Throwable) {
+            call.reject(exc.message ?: "배경음 설정에 실패했습니다.")
+        }
+    }
+
+    @PluginMethod
+    fun playSfx(call: PluginCall) {
+        val sfxId = call.getString("sfxId") ?: ""
+        try {
+            val durationMs = manager.playSfx(sfxId)
+            call.resolve(
+                JSObject().apply {
+                    put("sfxId", AmbientSoundEngine.normalizeSfx(sfxId))
+                    put("durationMs", durationMs)
+                },
+            )
+        } catch (exc: Throwable) {
+            call.reject(exc.message ?: "효과음 재생에 실패했습니다.")
         }
     }
 

@@ -6,104 +6,271 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <title>머더미스테리 작업실 · Android 온디바이스 음성</title>
+    <title>머더미스테리 작업실 · Android 오디오 드라마 & 큐보드</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main class="shell">
       <header class="header">
-        <p class="eyebrow">Android On-Device Voice · Sherpa-ONNX</p>
-        <h1 class="title">머더미스테리 작업실</h1>
+        <p class="eyebrow">Android On-Device Audio Drama · Sherpa-ONNX</p>
+        <h1 class="title">머더미스테리 보이스 큐보드</h1>
         <p class="subtitle">
-          안드로이드 기기 내부 ONNX 모델로 시나리오와 AI 플레이어 음성을 오프라인에서 즉시 변환합니다.
+          문장 단위 호흡·감정 DSP 필터·배경음 오토덕킹으로 오프라인에서도 생생한 상황별 대사 연출을 실행합니다.
         </p>
       </header>
 
+      <div class="status-strip">
+        <span id="top-engine-status" class="meta" style="color: var(--ink)">
+          네이티브 음성 엔진 확인 중...
+        </span>
+        <button id="btn-jump-models" class="btn btn-secondary btn-sm" type="button">
+          모델/서버 설정
+        </button>
+      </div>
+
       <div id="notice" class="notice" role="status"></div>
 
-      <!-- Section 1: Connect to Murder Mystery Maker Server -->
-      <section class="card">
-        <h2 class="card-title">1. 머더미스테리 작업실 서버 연결</h2>
-        <p class="card-desc">
-          같은 Wi-Fi의 PC/미니 PC(<code>http://192.168.x.x:3000</code>) 또는 배포된 웹 주소를
-          입력하면, 앱 내부 WebView에 온디바이스 음성 엔진이 자동 연결됩니다.
-        </p>
-        <label class="field-label" for="server-url">서버 주소 (URL)</label>
-        <div class="row" style="margin-bottom: 10px">
-          <input
-            id="server-url"
-            class="input"
-            type="url"
-            placeholder="http://192.168.0.10:3000"
-            style="flex: 1"
-          />
+      <nav class="nav-tabs" aria-label="앱 주요 기능">
+        <button id="tab-btn-cues" class="nav-tab active" data-tab="cues" type="button">
+          상황별 큐보드
+        </button>
+        <button id="tab-btn-free" class="nav-tab" data-tab="free" type="button">
+          자유 대사 연출
+        </button>
+        <button id="tab-btn-setup" class="nav-tab" data-tab="setup" type="button">
+          모델 · 서버
+        </button>
+      </nav>
+
+      <!-- TAB 1: Situation-based Text Script Cue Deck + Live Soundboard -->
+      <section id="panel-cues" class="tab-panel active">
+        <!-- Audio Drama Direction Controls -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom: 8px">
+            <h2 class="card-title" style="margin: 0">오디오 드라마 연출 · 사운드보드</h2>
+            <span id="cue-playback-meta" class="meta">대기 중</span>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 10px">
+            <div>
+              <label class="field-label" for="drama-quality">생성 음질 · 억양 표현 (Supertonic 스텝)</label>
+              <select id="drama-quality" class="select">
+                <option value="fast">빠름 (6 스텝 · 즉시 응답)</option>
+                <option value="balanced" selected>표준 드라마 (10 스텝 · 권장)</option>
+                <option value="expressive">고표현 (12 스텝 · 자연스러운 억양)</option>
+              </select>
+            </div>
+            <div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 6px">
+              <label class="checkbox-row">
+                <input id="drama-dsp-toggle" type="checkbox" checked />
+                감정 DSP 필터 (잔향 · 속삭임 · 긴장 강조)
+              </label>
+              <label class="checkbox-row">
+                <input id="drama-auto-bgm" type="checkbox" checked />
+                상황 전환 시 지정 BGM 자동 변경
+              </label>
+            </div>
+          </div>
+
+          <div class="soundboard-box">
+            <div class="row-between" style="margin-bottom: 6px">
+              <span class="field-label" style="margin: 0">
+                배경음 (BGM · 대사 재생 시 자동 오토덕킹)
+              </span>
+              <span id="bgm-volume-label" class="meta">볼륨 28%</span>
+            </div>
+            <div class="row" style="margin-bottom: 8px">
+              <button class="btn-chip active" data-bgm="off" type="button">끄기</button>
+              <button class="btn-chip" data-bgm="storm_rain" type="button">폭풍 빗소리</button>
+              <button class="btn-chip" data-bgm="clock_mansion" type="button">저택 시계</button>
+              <button class="btn-chip" data-bgm="tension_pulse" type="button">긴장 심장음</button>
+              <input
+                id="bgm-volume"
+                type="range"
+                min="5"
+                max="75"
+                value="28"
+                style="width: 96px; margin-left: auto"
+                aria-label="배경음 볼륨"
+              />
+            </div>
+            <span class="field-label">즉시 효과음 트리거 (SFX)</span>
+            <div class="row">
+              <button class="btn-sfx" data-sfx="thunder" type="button">천둥</button>
+              <button class="btn-sfx" data-sfx="door_creak" type="button">문 열림</button>
+              <button class="btn-sfx" data-sfx="clue_chime" type="button">단서 발견</button>
+              <button class="btn-sfx" data-sfx="clock_strike" type="button">시계 종</button>
+              <button class="btn-sfx" data-sfx="verdict_hit" type="button">반전/선고</button>
+            </div>
+          </div>
+
+          <div class="row">
+            <button id="btn-next-cue" class="btn btn-primary" type="button">
+              다음 큐 재생 ▶
+            </button>
+            <button id="btn-play-scene" class="btn btn-secondary" type="button">
+              현재 상황 연속 재생
+            </button>
+            <button id="btn-stop-all" class="btn btn-secondary" type="button">
+              음성 정지
+            </button>
+            <button id="btn-toggle-editor" class="btn btn-secondary" type="button" style="margin-left: auto">
+              텍스트 스크립트 편집
+            </button>
+          </div>
         </div>
-        <div class="row">
-          <button id="btn-open-app" class="btn btn-primary" type="button">
-            작업실 열기
-          </button>
-          <button id="btn-open-join" class="btn btn-secondary" type="button">
-            플레이어 방 입장 (/join)
-          </button>
-          <button id="btn-save-url" class="btn btn-secondary" type="button">
-            주소 저장
-          </button>
+
+        <!-- Text Script Editor / Importer Drawer -->
+        <div id="script-editor-card" class="card" style="display: none">
+          <div class="row-between" style="margin-bottom: 6px">
+            <h2 class="card-title" style="margin: 0">텍스트 스크립트 편집 · 불러오기</h2>
+            <span class="meta"><code># 상황: 제목 | bgm: ...</code> / <code>[화자 | 화자:0 | 감정:엄숙함]</code></span>
+          </div>
+          <p class="card-desc">
+            머더미스테리 작업실에서 내보낸 <code>.txt</code> 음성 스크립트를 붙여넣거나 파일로 불러오면
+            상황별 큐 카드로 자동 분리됩니다. 대사 중간에 <code>[pause:500]</code>을 넣어 호흡을 조절하세요.
+          </p>
+          <textarea id="script-text-input" class="textarea textarea-mono"></textarea>
+          <div class="row" style="margin-top: 9px">
+            <button id="btn-apply-script" class="btn btn-primary btn-sm" type="button">
+              스크립트 적용 · 저장
+            </button>
+            <label class="btn btn-secondary btn-sm" style="cursor: pointer">
+              .txt 파일 불러오기
+              <input id="script-file-input" type="file" accept=".txt,.md,text/plain" style="display: none" />
+            </label>
+            <button id="btn-copy-script" class="btn btn-secondary btn-sm" type="button">
+              스크립트 복사
+            </button>
+            <button id="btn-reset-sample" class="btn btn-secondary btn-sm" type="button">
+              기본 샘플 복원
+            </button>
+          </div>
+        </div>
+
+        <!-- Situation Tabs & Cue Cards -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom: 8px">
+            <h2 class="card-title" style="margin: 0">상황 선택 · 대사 큐 목록</h2>
+            <span id="scene-counter" class="badge">0개 큐</span>
+          </div>
+          <div id="scene-pills" class="scene-pills" role="tablist" aria-label="시나리오 상황"></div>
+          <div id="scene-meta-bar" class="row-between" style="margin-bottom: 10px">
+            <span id="scene-meta-text" class="meta"></span>
+            <button id="btn-scene-bgm" class="btn btn-secondary btn-sm" type="button" style="display: none">
+              이 상황 BGM 켜기
+            </button>
+          </div>
+          <div id="cue-list" class="cue-list"></div>
         </div>
       </section>
 
-      <!-- Section 2: On-Device Korean ONNX Model Manager -->
-      <section class="card">
-        <div class="row" style="justify-content: space-between; margin-bottom: 8px">
-          <div>
-            <h2 class="card-title" style="margin-bottom: 2px">
-              2. 온디바이스 한국어 음성 모델 (Sherpa-ONNX)
-            </h2>
-            <p class="meta" id="engine-summary" style="margin: 0">
-              네이티브 음성 엔진 상태를 확인하는 중...
-            </p>
+      <!-- TAB 2: Freeform Line Director -->
+      <section id="panel-free" class="tab-panel">
+        <div class="card">
+          <h2 class="card-title">자유 대사 연출 테스트</h2>
+          <p class="card-desc">
+            화자(0~9번), 감정 DSP 프로필, 효과음, <code>[pause:500]</code> 호흡 태그를 조합해 원하는 문장을 즉시 테스트합니다.
+          </p>
+
+          <div class="grid-3" style="margin-bottom: 10px">
+            <div>
+              <label class="field-label" for="speaker-select">캐릭터 화자 (Supertonic 10인)</label>
+              <select id="speaker-select" class="select"></select>
+            </div>
+            <div>
+              <label class="field-label" for="mood-select">감정 · DSP 연기 프로필</label>
+              <select id="mood-select" class="select">
+                <option value="엄숙함">엄숙함 (내레이터 따뜻한 잔향)</option>
+                <option value="극적임">극적임 (반전/엔딩 홀 잔향)</option>
+                <option value="긴장">긴장 (추궁/다급함 강조)</option>
+                <option value="은밀함">은밀함 (1:1 밀담 속삭임 필터)</option>
+                <option value="분노">분노/억울함 (강한 반박)</option>
+                <option value="차분함">차분함 (냉철한 추리)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="sfx-before-select">대사 직전 효과음</label>
+              <select id="sfx-before-select" class="select">
+                <option value="">없음</option>
+                <option value="thunder">천둥 (도입/정전)</option>
+                <option value="door_creak">문 열림 (현장 진입)</option>
+                <option value="clue_chime">단서 발견 (차임)</option>
+                <option value="clock_strike">시계 종소리</option>
+                <option value="verdict_hit">반전/선고 임팩트</option>
+              </select>
+            </div>
           </div>
-          <button id="btn-refresh-status" class="btn btn-secondary" type="button">
-            새로고침
-          </button>
+
+          <div class="row-between" style="margin-bottom: 4px">
+            <label class="field-label" for="sample-text" style="margin: 0">
+              낭독할 대사 / 시나리오 문장
+            </label>
+            <div class="row">
+              <button class="btn btn-secondary btn-sm" id="btn-insert-pause-400" type="button">+ 호흡 0.4초</button>
+              <button class="btn btn-secondary btn-sm" id="btn-insert-pause-800" type="button">+ 정적 0.8초</button>
+            </div>
+          </div>
+          <textarea id="sample-text" class="textarea">폭풍이 몰아치는 밤... [pause:500] 등대 저택 서재의 문이 천천히 열렸습니다. 거실 시계는 22시를 가리키고 있었지만, [pause:450] 진짜 범행은 이미 그 전에 끝났습니다.</textarea>
+
+          <div class="row" style="margin-top: 10px">
+            <button id="btn-speak" class="btn btn-primary" type="button">
+              온디바이스 연기 재생 ▶
+            </button>
+            <button id="btn-stop" class="btn btn-secondary" type="button">
+              정지
+            </button>
+            <span id="speak-meta" class="meta"></span>
+          </div>
         </div>
-        <div id="model-list"></div>
       </section>
 
-      <!-- Section 3: Standalone Offline On-Device Speech Test -->
-      <section class="card">
-        <h2 class="card-title">3. 오프라인 온디바이스 음성 변환 체험</h2>
-        <p class="card-desc">
-          서버 연결 없이도 기기 내부 모델로 시나리오 낭독과 10명의 캐릭터 음성을 바로 들어볼 수 있습니다.
-        </p>
-
-        <div class="grid-2" style="margin-bottom: 10px">
-          <div>
-            <label class="field-label" for="speaker-select">캐릭터 화자 (Supertonic 10인)</label>
-            <select id="speaker-select" class="select"></select>
+      <!-- TAB 3: On-Device Model Manager & Server Launcher -->
+      <section id="panel-setup" class="tab-panel">
+        <div class="card">
+          <div class="row-between" style="margin-bottom: 8px">
+            <div>
+              <h2 class="card-title" style="margin-bottom: 2px">
+                1. 온디바이스 한국어 음성 모델 (Sherpa-ONNX)
+              </h2>
+              <p class="meta" id="engine-summary" style="margin: 0">
+                네이티브 음성 엔진 상태를 확인하는 중...
+              </p>
+            </div>
+            <button id="btn-refresh-status" class="btn btn-secondary btn-sm" type="button">
+              새로고침
+            </button>
           </div>
-          <div>
-            <label class="field-label" for="mood-select">감정 · 연기 톤</label>
-            <select id="mood-select" class="select">
-              <option value="엄숙함">엄숙함 (도입부/엔딩 내레이션)</option>
-              <option value="긴장">긴장 (의심/추궁)</option>
-              <option value="은밀함">은밀함 (1:1 비밀 밀담)</option>
-              <option value="분노">분노/억울함 (반박)</option>
-              <option value="차분함">차분함 (냉철한 추리)</option>
-            </select>
-          </div>
+          <div id="model-list"></div>
         </div>
 
-        <label class="field-label" for="sample-text">낭독할 대사 / 시나리오 문장</label>
-        <textarea id="sample-text" class="textarea">폭풍이 몰아치는 밤, 등대 저택 서재의 문이 열렸습니다. 거실 시계는 22시를 가리키고 있었지만, 진짜 범행은 이미 그 전에 끝났습니다.</textarea>
-
-        <div class="row" style="margin-top: 10px">
-          <button id="btn-speak" class="btn btn-primary" type="button">
-            온디바이스 음성 생성 · 재생
-          </button>
-          <button id="btn-stop" class="btn btn-secondary" type="button">
-            정지
-          </button>
-          <span id="speak-meta" class="meta"></span>
+        <div class="card">
+          <h2 class="card-title">2. 머더미스테리 작업실 서버 연결</h2>
+          <p class="card-desc">
+            같은 Wi-Fi의 PC/미니 PC(<code>http://192.168.x.x:3000</code>) 또는 배포된 웹 주소를
+            입력하면, 앱 내부 WebView에 온디바이스 오디오 드라마 엔진이 자동 연결됩니다.
+          </p>
+          <label class="field-label" for="server-url">서버 주소 (URL)</label>
+          <div class="row" style="margin-bottom: 10px">
+            <input
+              id="server-url"
+              class="input"
+              type="url"
+              placeholder="http://192.168.0.10:3000"
+              style="flex: 1"
+            />
+          </div>
+          <div class="row">
+            <button id="btn-open-app" class="btn btn-primary" type="button">
+              작업실 열기
+            </button>
+            <button id="btn-open-join" class="btn btn-secondary" type="button">
+              플레이어 방 입장 (/join)
+            </button>
+            <button id="btn-save-url" class="btn btn-secondary" type="button">
+              주소 저장
+            </button>
+          </div>
         </div>
       </section>
     </main>
